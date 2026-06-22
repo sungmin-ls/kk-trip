@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>亚庇5日游 · 行程规划</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#333;height:100vh;overflow:hidden;}
+
+/* Top Bar */
+.topbar{
+  height:52px;background:linear-gradient(135deg,#2dd4bf,#14b8a6 40%,#0d9488);
+  display:flex;align-items:center;padding:0 16px;gap:5px;
+  box-shadow:0 1px 4px rgba(13,148,136,.3);z-index:100;flex-shrink:0;
+}
+.dtab{
+  padding:6px 16px;border-radius:18px;font-size:12.5px;font-weight:600;
+  color:rgba(255,255,255,.78);cursor:pointer;transition:.2s;white-space:nowrap;
+  line-height:1.25;text-align:center;
+}
+.dtab:hover{background:rgba(255,255,255,.18);color:#fff;}
+.dtab.on{background:#fff;color:#0d9488;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+
+/* Main */
+.mw{display:flex;height:calc(100vh - 52px);}
+
+/* Left Panel */
+.lp{
+  width:340px;min-width:340px;background:#fff;border-right:1px solid #e2e4e8;
+  overflow-y:auto;flex-shrink:0;
+}
+.lp::-webkit-scrollbar{width:4px;}
+.lp::-webkit-scrollbar-thumb{background:#c8ccd2;border-radius:3px;}
+
+/* Card */
+.pc{
+  position:relative;padding:14px 16px 14px 50px;
+  cursor:pointer;transition:all .15s;border-bottom:1px solid #f0f1f3;
+}
+.pc:hover{background:#fafbfc;}
+.pc.on{background:#f0fdfa;border-left:3px solid #14b8a6;}
+.pn{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#fff;
+}
+.pc:not(:last-child)::after{
+  content:'';position:absolute;left:24px;top:40px;
+  width:2px;height:calc(100% - 28px);border-left:2px dashed #e2e4e8;
+}
+.ptag{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:9px;margin-bottom:3px;}
+.ptit{font-size:13.5px;font-weight:700;color:#111;line-height:1.35;margin-bottom:2px;}
+.pdesc{font-size:12px;color:#64748b;line-height:1.6;}
+
+/* type colors */
+.t-sce .pn{background:linear-gradient(135deg,#a78bfa,#7c3aed);}
+.t-fod .pn{background:linear-gradient(135deg,#34d399,#059669);}
+.t-cul .pn{background:linear-gradient(135deg,#60a5fa,#2563eb);}
+.t-shp .pn{background:linear-gradient(135deg,#f472b6,#db2777);}
+.t-hot .pn{background:linear-gradient(135deg,#fb923c,#ea580c);}
+.t-trn .pn{background:linear-gradient(135deg,#94a3b8,#475569);}
+.t-sce .ptag{background:#ede9fe;color:#6d28d9;}
+.t-fod .ptag{background:#d1fae5;color:#047857;}
+.t-cul .ptag{background:#dbeafe;color:#1d4ed8;}
+.t-shp .ptag{background:#fce7f3;color:#be185d;}
+.t-hot .ptag{background:#ffedd5;color:#c2410c;}
+.t-trn .ptag{background:#f1f5f9;color:#334155;}
+
+/* Right Panel */
+.rp{flex:1;position:relative;background:#e5e8ed;}
+
+/* Leaflet overrides */
+#map{width:100%;height:100%;}
+.leaflet-control-attribution{font-size:9px!important;}
+.lpp .leaflet-popup-content-wrapper{
+  border-radius:10px!important;box-shadow:0 6px 22px rgba(0,0,0,.15)!important;
+  padding:10px 13px!important;
+}
+.lpp .leaflet-popup-tip{background:#fff!important;}
+.ph{display:flex;align-items:center;gap:5px;margin-bottom:3px;}
+.pd{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:800;}
+.pb{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;}
+.pn2{font-size:13.5px;font-weight:700;color:#111;}
+.pa{font-size:11.5px;color:#475569;margin-top:4px;line-height:1.5;word-break:break-all;}
+.pcp{font-size:11px;color:#0d9488;cursor:pointer;margin-top:5px;display:inline-block;}
+.pcp:hover{text-decoration:underline;}
+
+/* Transport bar */
+.tbar{
+  position:absolute;top:12px;left:12px;z-index:500;
+  display:flex;gap:4px;background:rgba(255,255,255,.95);
+  padding:3px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.1);
+}
+.tb{
+  padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;
+  cursor:pointer;border:none;background:transparent;color:#64748b;
+  transition:.15s;font-family:inherit;
+}
+.tb:hover{background:#f1f5f9;}
+  .tb.on{background:#0d9488;color:#fff;}
+  .tb-r{background:#059669!important;color:#fff!important;}
+
+  /* Restaurant toggle */
+  .rtbar{
+    position:absolute;bottom:12px;left:12px;z-index:500;
+    display:flex;gap:4px;background:rgba(255,255,255,.95);
+    padding:3px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.1);
+  }
+  .rb{
+    padding:5px 12px;border-radius:6px;font-size:11px;font-weight:600;
+    cursor:pointer;border:none;background:transparent;color:#475569;
+    transition:.15s;font-family:inherit;
+  }
+  .rb:hover{background:#f0fdfa;}
+  .rb.on{background:#059669;color:#fff;}
+
+@media(max-width:900px){
+  .mw{flex-direction:column;height:auto;}
+  .lp{width:100%;min-width:unset;height:45vh;}
+  .rp{height:55vh;}
+}
+</style>
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div class="topbar" id="topbar"></div>
+<div class="mw">
+  <div class="lp" id="lp"></div>
+  <div class="rp">
+    <div class="tbar" id="tbar">
+      <button class="tb on">&#128663; 自驾</button>
+      <button class="tb">&#128652; 公交</button>
+      <button class="tb">&#127939; 骑行</button>
+    </div>
+    <div class="rtbar" id="rtbar">
+      <button class="rb on" id="rbToggle">&#127860; 餐厅标注 <small id="rCount"></small></button>
+    </div>
+    <div id="map"></div>
+  </div>
+</div>
+
+<!-- Leaflet JS (no integrity - avoids SRI errors) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+(function(){
+'use strict';
+
+// ===== RESTAURANT DATA (from 攻略 file) =====
+var RESTAURANTS = [
+  // Sedco Complex 区（加雅街附近，海鲜晚餐）
+  {name:'大茄来 Welcome Seafood', addr:'GF, Lot 9-12, Block A, Sedco Complex, Kampung Air, 88000 KK', lat:5.9780, lng:116.0740},
+  {name:'双天海鲜酒楼 Suang Tain', addr:'Lot 12, Block A, Sedco Complex, Kampung Air, 88000 KK', lat:5.9778, lng:116.0742},
+  // 加雅街步行圈
+  {name:'海记肉骨茶 Hai Kee Bak Kut Teh', addr:'No.76, Ground Floor, Jalan Gaya, 88000 KK', lat:5.9865, lng:116.0782},
+  {name:'佑记肉骨茶 Yu Kee', addr:'No.7, Jalan Gaya, 88000 KK', lat:5.9867, lng:116.0786},
+  {name:'源茶室 Guan"s Kopitiam', addr:'Jalan Gaya, Pusat Bandaraya, 88000 KK', lat:5.9863, lng:116.0780},
+  {name:'洪金买 Ang Restaurant', addr:'No.3, Jalan Kota Kinabalu Lama, Pusat Bandaraya, 88000 KK', lat:5.9858, lng:116.0775},
+  // Jalan Pantai
+  {name:'发记茶室 Kedai Kopi Fatt Kee', addr:'44, Jalan Pantai, Pusat Bandaraya, 88000 KK', lat:5.9850, lng:116.0770},
+  // Kepayan 区
+  {name:'敬文茶餐厅 Leslie Cafe', addr:'G-1, Block G, Kepayan Commercial Centre, Jalan Kepayan, 88300 KK', lat:5.9568, lng:116.0746},
+  // Lintas / Luyang 区
+  {name:'食全食美 Hilltop Restaurant', addr:'Lot 1, Block C, Kolam Centre, Lorong Lintas, Luyang, 88300 KK', lat:5.9458, lng:116.0838},
+  {name:'发记鱼杂 Fatt Kee Seafood', addr:'Lot 8, Ground Floor, Kolam Centre Phase 3, Luyang, 88300 KK', lat:5.9455, lng:116.0840},
+  // 麦哲伦村内
+  {name:'Al Fresco', addr:'1 Sutera Harbour Boulevard, 88100 KK', lat:5.9665, lng:116.0588},
+  {name:'Marina Cafe', addr:'1 Sutera Harbour Boulevard, 88100 KK', lat:5.9661, lng:116.0593},
+  {name:'Pacific Breeze 落日 Bar', addr:'1 Sutera Harbour Boulevard, 88100 KK', lat:5.9660, lng:116.0585},
+  // Jalan Coastal（麦哲伦码头附近，Harbour City 一带）
+  {name:'Grill Fish Buginese', addr:'78, Jalan Coastal, Harbour City, 88000 KK', lat:5.9650, lng:116.0633},
+  {name:'Restoran Halimah Nasi Kandar Royal', addr:'Harbour City, Jalan Coastal, 88000 KK', lat:5.9661, lng:116.0640}
+];
+
+// ===== ITINERARY DATA =====
+var DAYS = {
+  1: { date:'6月27日', title:'落地·码头·海鲜', pois:[
+    {lat:5.9327,lng:116.0493,t:'trn',tit:'亚庇国际机场 BKI',addr:'Kota Kinabalu International Airport, Terminal 1, 88700 Kota Kinabalu, Sabah, Malaysia',des:'北京起飞 → 亚庇落地，Grab约20分钟到酒店'},
+    {lat:5.9663,lng:116.0591,t:'hot',tit:'麦哲伦丝绸度假村',addr:'Magellan Sutera Resort, Sutera Harbour, 88100 Kota Kinabalu, Sabah, Malaysia',des:'入住酒店，酒店内午餐休息。全程住宿于此'},
+    {lat:5.9808,lng:116.0787,t:'sce',tit:'哲斯顿新码头 South Jetty（摆渡车接驳点）',addr:'Behind Jesselton Quay, Jalan Coastal, 88000 Kota Kinabalu, Sabah, Malaysia',des:'新码头（South Jetty）入口在 Jesselton Quay 后方，JQ Central 对面。乘免费摆渡车（约350m）至码头登船。出发前一晚确认摆渡车时间'},
+    {lat:5.9902,lng:116.0791,t:'sce',tit:'DBKK码头（旧址·已关闭）',addr:'Jesselton Point Ferry Terminal, Jalan Haji Saman, 88000 Kota Kinabalu, Sabah, Malaysia',des:'2026年3月1日起已关闭，渡轮服务已搬迁至 South Jetty（哲斯顿新码头）。请勿前往此处'},
+    {lat:5.9780,lng:116.0740,t:'fod',tit:'海鲜晚餐（六选一）',addr:'Sedco Complex, Kampung Air, 88000 Kota Kinabalu, Sabah, Malaysia',des:'大茄来/双天海鲜酒楼/发记茶室/海记肉骨茶/源茶室/洪金买'},
+    {lat:5.9865,lng:116.0784,t:'cul',tit:'加雅街夜市',addr:'Gaya Street, Pusat Bandar Kota Kinabalu, 88000 Kota Kinabalu, Sabah, Malaysia',des:'每周五六封街市集。必吃：沙爹串、烤玉米、榴莲'}
+  ]},
+  2: { date:'6月28日', title:'跳岛游', pois:[
+    {lat:5.9808,lng:116.0787,t:'trn',tit:'哲斯顿新码头 South Jetty 乘船',addr:'Behind Jesselton Quay, Jalan Coastal, 88000 Kota Kinabalu, Sabah, Malaysia',des:'Grab到新码头入口（Jesselton Quay后方），乘免费摆渡车至码头登船，准备跳岛出海'},
+    {lat:6.0078,lng:116.0972,t:'sce',tit:'沙比岛 Sapi Island',addr:'Sapi Island, Tunku Abdul Rahman Marine Park, 88100 Kota Kinabalu, Sabah, Malaysia',des:'浮潜、白沙滩。建议自带面镜呼吸管'},
+    {lat:6.0032,lng:116.1025,t:'sce',tit:'马穆迪岛 Mamutik',addr:'Mamutik Island, Tunku Abdul Rahman Marine Park, 88100 Kota Kinabalu, Sabah, Malaysia',des:'石头区浮潜最佳。必须穿硬底潜水鞋！'},
+    {lat:5.9568,lng:116.0746,t:'fod',tit:'敬文茶餐厅 Leslie Cafe',addr:'Leslie Cafe, Kampung Air, 88000 Kota Kinabalu, Sabah, Malaysia',des:'跳岛归来晚餐，15:00起营业'}
+  ]},
+  3: { date:'6月29日', title:'自由活动·红树林', pois:[
+    {lat:5.9663,lng:116.0591,t:'hot',tit:'酒店自由活动',addr:'Magellan Sutera Resort, Sutera Harbour, 88100 Kota Kinabalu, Sabah, Malaysia',des:'早餐三选一。泳池或海边散步'},
+    {lat:5.9663,lng:116.0591,t:'fod',tit:'午餐三选一',addr:'Sutera Harbour (Marina Cafe / Al Fresco), 88100 Kota Kinabalu, Sabah, Malaysia',des:'Al Fresco意式/Marina Cafe简餐/食全食美出村'},
+    {lat:6.1250,lng:116.2320,t:'sce',tit:'Kawa红树林半日游',addr:'Kawa Kawa River, Kota Belud, Sabah, Malaysia',des:'长鼻猴+萤火虫，含下午茶+晚餐，提前网订有接送'},
+    {lat:6.1580,lng:116.1870,t:'sce',tit:'天空之镜（备选）',addr:'Sky Mirror Sabah, Kampung Pulau Gaya, Kota Kinabalu, Sabah, Malaysia',des:'水上天空倒影打卡，含接送下午茶，与红树林二选一'}
+  ]},
+  4: { date:'6月30日', title:'休闲·购物·海鲜', pois:[
+    {lat:5.9663,lng:116.0591,t:'hot',tit:'Marina Cafe早午餐',addr:'Marina Cafe, Sutera Harbour, 88100 Kota Kinabalu, Sabah, Malaysia',des:'面海早午餐景致好，泳池玩水补觉'},
+    {lat:5.9709,lng:116.0664,t:'shp',tit:'Imago Mall逛手信',addr:'Imago Shopping Mall, KK Times Square, 88100 Kota Kinabalu, Sabah, Malaysia',des:'药妆Guardian/屈臣氏，超市实威Servay，冰箱贴Borneo Vibes'},
+    {lat:5.9780,lng:116.0740,t:'fod',tit:'海鲜晚餐',addr:'Sedco Complex, Kampung Air, 88000 Kota Kinabalu, Sabah, Malaysia',des:'大茄来/双天二选一，Sedco Complex'}
+  ]},
+  5: { date:'7月1日', title:'退房·午餐·机场', pois:[
+    {lat:5.9663,lng:116.0591,t:'hot',tit:'退房寄存行李',addr:'Magellan Sutera Resort, Sutera Harbour, 88100 Kota Kinabalu, Sabah, Malaysia',des:'最晚12:00前退房，行李寄存前台'},
+    {lat:5.9458,lng:116.0838,t:'fod',tit:'收尾午餐',addr:'Kolam Centre, Luyang, 88300 Kota Kinabalu, Sabah, Malaysia',des:'食全食美Kolam Centre/发记鱼杂Lintas区需Grab'},
+    {lat:5.9327,lng:116.0493,t:'trn',tit:'Grab前往BKI机场',addr:'Kota Kinabalu International Airport, Terminal 1, 88700 Kota Kinabalu, Sabah, Malaysia',des:'约16:30出发赶18:35航班，提前2小时出发'}
+  ]}
+};
+
+var TYPE = {
+  sce:{label:'景点',cls:'sce',g1:'#a78bfa',g2:'#7c3aed',tc:'#6d28d9'},
+  fod:{label:'美食',cls:'fod',g1:'#34d399',g2:'#059669',tc:'#047857'},
+  cul:{label:'文化',cls:'cul',g1:'#60a5fa',g2:'#2563eb',tc:'#1d4ed8'},
+  shp:{label:'购物',cls:'shp',g1:'#f472b6',g2:'#db2777',tc:'#be185d'},
+  hot:{label:'住宿',cls:'hot',g1:'#fb923c',g2:'#ea580c',tc:'#c2410c'},
+  trn:{label:'交通',cls:'trn',g1:'#94a3b8',g2:'#475569',tc:'#334155'}
+};
+
+var map, ml, routeLine, cDay=1, rl, restaurantsVisible=true;
+
+// ===== INIT =====
+function init(){
+  map = L.map('map',{center:[5.978,116.075],zoom:13,zoomControl:true});
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{
+    maxZoom:19,
+    attribution:'&copy; <a href="https://www.esri.com/">Esri</a>'
+  }).addTo(map);
+  ml = L.layerGroup().addTo(map);
+  rl = L.layerGroup().addTo(map);
+  renderTabs();
+  renderCards(cDay);
+  renderMap(cDay);
+  renderRestaurants();
+  bindEvents();
+  console.log('[OK] Map ready');
+}
+
+// ===== TABS =====
+function renderTabs(){
+  var h='';
+  for(var d in DAYS){
+    var v=DAYS[d];
+    h+='<div class="dtab'+(d==1?' on':'')+'" data-d="'+d+'">第'+d+'天 / '+v.date+'<br><small style="font-weight:400;opacity:.78">'+v.title+'</small></div>';
+  }
+  document.getElementById('topbar').innerHTML=h;
+}
+
+// ===== CARDS =====
+function renderCards(d){
+  var da=DAYS[d]; if(!da) return;
+  var h='';
+  for(var i=0;i<da.pois.length;i++){
+    var p=da.pois[i], ty=TYPE[p.t]||TYPE.sce;
+    h+='<div class="pc t-'+ty.cls+'" data-i="'+i+'" data-d="'+d+'">'
+      +'<div class="pn">'+(i+1)+'</div>'
+      +'<span class="ptag">'+ty.label+'</span>'
+      +'<div class="ptit">'+p.tit+'</div>'
+      +'<div class="pdesc">'+p.des+'</div></div>';
+  }
+  document.getElementById('lp').innerHTML=h;
+  document.querySelectorAll('.pc').forEach(function(c){
+    c.addEventListener('click',function(){
+      flyTo(parseInt(this.dataset.d),parseInt(this.dataset.i));
+    });
+  });
+}
+
+// ===== MAP =====
+function renderMap(d){
+  if(!map) return;
+  ml.clearLayers();
+  if(routeLine){map.removeLayer(routeLine);routeLine=null;}
+  var da=DAYS[d]; if(!da) return;
+  var ll=[];
+  for(var i=0;i<da.pois.length;i++){
+    var p=da.pois[i], ty=TYPE[p.t]||TYPE.sce;
+    var ic=L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;background:linear-gradient(135deg,'+ty.g1+','+ty.g2+')">'+(i+1)+'</div>',
+      iconSize:[24,24],iconAnchor:[12,12]});
+    var m=L.marker([p.lat,p.lng],{icon:ic,title:p.tit});
+    m.bindPopup('<div class="lpp"><div class="ph"><span class="pd" style="background:linear-gradient(135deg,'+ty.g1+','+ty.g2+')">'+(i+1)+'</span>'
+      +'<span class="pb" style="background:'+ty.tc+'18;color:'+ty.tc+'">'+ty.label+'</span></div>'
+      +'<div class="pn2">'+p.tit+'</div>'
+      +'<div class="pa">&#128205; '+p.addr+'</div>'
+      +'<div class="pcp" onclick="copyAddr(this)" data-addr="'+p.addr.replace(/"/g,'&quot;')+'">&#128203; 复制地址</div>'
+      +'<div class="ps">第'+d+'天 · 第'+(i+1)+'站</div></div>',
+      {className:'lpp',maxWidth:250});
+    ml.addLayer(m);
+    ll.push([p.lat,p.lng]);
+  }
+  if(ll.length>=2){
+    routeLine=L.polyline(ll,{color:'#14b8a6',weight:2.5,dashArray:'8,5',opacity:0.75}).addTo(map);
+  }
+  map.fitBounds(ll,{padding:[60,60],maxZoom:14});
+}
+
+// ===== FLY =====
+function flyTo(d,i){
+  var da=DAYS[d]; if(!da||!da.pois[i]) return;
+  var p=da.pois[i];
+  map.flyTo([p.lat,p.lng],15,{duration:0.8});
+  setTimeout(function(){
+    ml.eachLayer(function(l){
+      if(l.getLatLng&&Math.abs(l.getLatLng().lat-p.lat)<0.0001&&Math.abs(l.getLatLng().lng-p.lng)<0.0001){l.openPopup();}
+    });
+  },900);
+  setActiveCard(d,i);
+}
+
+function setActiveCard(d,i){
+  document.querySelectorAll('.pc').forEach(function(c){c.classList.remove('on');});
+  var tgt=document.querySelector('.pc[data-i="'+i+'"][data-d="'+d+'"]');
+  if(tgt){tgt.classList.add('on');tgt.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+// ===== RENDER RESTAURANTS =====
+function renderRestaurants(){
+  rl.clearLayers();
+  for(var i=0;i<RESTAURANTS.length;i++){
+    var r=RESTAURANTS[i];
+    var ic=L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:5px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;background:#059669;color:#fff;font-size:11px;">🍽</div>',
+      iconSize:[22,22],iconAnchor:[11,11]});
+    var m=L.marker([r.lat,r.lng],{icon:ic,title:r.name});
+    m.bindPopup('<div style="min-width:180px;"><div style="font-size:13px;font-weight:700;color:#111;margin-bottom:4px;">🍽 '+r.name+'</div><div style="font-size:11px;color:#475569;line-height:1.5;">📍 '+r.addr+'</div><div style="font-size:11px;color:#059669;cursor:pointer;margin-top:6px;" onclick="copyAddr(this)" data-addr="'+r.addr.replace(/"/g,'&quot;')+'">📋 复制地址</div></div>',
+      {maxWidth:250});
+    rl.addLayer(m);
+  }
+  document.getElementById('rCount').textContent='('+RESTAURANTS.length+')';
+}
+
+// ===== TOGGLE RESTAURANTS =====
+function toggleRestaurants(){
+  restaurantsVisible=!restaurantsVisible;
+  var btn=document.getElementById('rbToggle');
+  if(restaurantsVisible){rl.addTo(map);btn.classList.add('on');}
+  else{map.removeLayer(rl);btn.classList.remove('on');}
+}
+
+// ===== EVENTS =====
+function bindEvents(){
+  document.getElementById('topbar').addEventListener('click',function(e){
+    var tb=e.target.closest('.dtab'); if(!tb) return;
+    var d=parseInt(tb.dataset.d);
+    document.querySelectorAll('.dtab').forEach(function(t){t.classList.remove('on');});
+    tb.classList.add('on');
+    cDay=d; renderCards(d); renderMap(d);
+  });
+  document.getElementById('tbar').addEventListener('click',function(e){
+    var b=e.target.closest('.tb'); if(!b) return;
+    document.querySelectorAll('.tb').forEach(function(t){t.classList.remove('on');});
+    b.classList.add('on');
+  });
+  // 餐厅标注开关
+  document.getElementById('rbToggle').addEventListener('click',function(){
+    toggleRestaurants();
+  });
+}
+
+// ===== BOOT =====
+requestAnimationFrame(function(){setTimeout(init,50);});
+
+// ===== COPY ADDRESS =====
+window.copyAddr = function(el){
+  var addr = el.getAttribute('data-addr');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(addr).then(function(){
+      el.textContent = '✅ 已复制';
+      setTimeout(function(){ el.textContent = '📋 复制地址'; }, 1500);
+    });
+  } else {
+    // fallback
+    var ta = document.createElement('textarea');
+    ta.value = addr; ta.style.cssText = 'position:fixed;left:-999px';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    el.textContent = '✅ 已复制';
+    setTimeout(function(){ el.textContent = '📋 复制地址'; }, 1500);
+  }
+};
+
+})();
+</script>
+</body>
+</html>
